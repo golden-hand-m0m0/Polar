@@ -5,37 +5,59 @@ from encoder import build_u, encode
 from chanel import bpsk, awgn, decision
 from ml_decoder import ml_decoder
 from sc_decoder import LLR, frozen, decode
+from Battacharyya import battacharyya
 
+trials=1000
+number = 0 
 
-wordlength = 8
-info = np.array([3, 5, 6, 7])
-message = np.array([1, 0, 1, 1])
+for i in range (trials) :
+
+    wordlength = 2**10
+    K= 717
+    Design_SNR_dB=-1.529
+    info = battacharyya(wordlength,K,Design_SNR_dB)
+    message = np.random.randint(0, 2, size=K)
 
     
-G = G_Matrix(wordlength).Generate()
+    G = G_Matrix(wordlength).Generate()
 
-u = build_u(message, info, wordlength)
-x = encode(u, G)
-s = bpsk(x)
-sigma=0.5
-y = awgn(s, sigma)
+    EbN0_dB = 3
+    R = K / wordlength
+    sigma = np.sqrt(1 / (2 * R * 10**(EbN0_dB / 10)))
 
-estimated_x = decision(y)
-estimated_message_ml = ml_decoder(y, info, wordlength, G)
+    u = build_u(message, info, wordlength)
+    x = encode(u, G)
+    s = bpsk(x)
+    y = awgn(s, sigma)
 
-print("message:          ", message)
-L = LLR(y, sigma)
-frozen_mask = frozen(wordlength, info)
+    estimated_x = decision(y)
+    #estimated_message_ml = ml_decoder(y, info, wordlength, G)
 
-u_hat = np.zeros(wordlength, dtype=int)
-decode(L, frozen_mask, u_hat)
+    print("message:          ", message)    
+    L = LLR(y, sigma)
+    frozen_mask = frozen(wordlength, info)
 
-estimated_message_sc = u_hat[info]
+    u_hat = np.zeros(wordlength, dtype=int)
+    decode(L, frozen_mask, u_hat)
 
-print("message:             ", message)
-print("u:                   ", u)
-print("sent x:              ", x)
-print("captured:            ", y)
-print("estimated x:         ", estimated_x)
-print("estimated message ML:", estimated_message_ml)
-print("estimated message SC:", estimated_message_sc)
+    estimated_message_sc = u_hat[info]
+
+
+
+
+    print("message:             ", message)
+    print("u:                   ", u)
+    print("sent x:              ", x)
+    print("captured:            ", y)
+    print("estimated x:         ", estimated_x)
+    #print("estimated message ML:", estimated_message_ml)
+    print("estimated message SC:", estimated_message_sc)
+
+  
+
+    bit_errors_sc = np.count_nonzero(message != estimated_message_sc)
+    number = number+bit_errors_sc
+    
+SC_Bitfehler = number/(K*trials)
+print(SC_Bitfehler)
+

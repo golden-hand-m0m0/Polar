@@ -19,7 +19,7 @@ def D_minus(a, b):
         np.tanh(a / 2) * np.tanh(b / 2)
     )
 
-
+#Funktion für die gut polarisierten Kanäle
 def D_plus(a, b, guess):
     return (-1) ** np.asarray(guess) * a + b
 
@@ -35,10 +35,9 @@ def decode(L, frozen, u_hat, offset=0):
             bit = 0
      else:
             bit = 1
-
      u_hat[offset] = bit
      return [bit]
-
+#Ab hier beginnt die Rekursionsvorschrift
     else:
         half = N // 2
 
@@ -53,7 +52,7 @@ def decode(L, frozen, u_hat, offset=0):
         L_rechts = D_plus(a, b, bits_links)
         bits_rechts = decode(L_rechts, frozen[half:],u_hat, offset+N//2)
         xor = (np.array(bits_links) + np.array(bits_rechts)) % 2
-        vector_xor = np.concatenate((xor, bits_rechts))
-        return vector_xor
+        polarpair = np.concatenate((xor, bits_rechts))
+        return polarpair
 
 
