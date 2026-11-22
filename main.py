@@ -7,7 +7,7 @@ from ml_decoder import ml_decoder
 from sc_decoder import LLR, frozen, decode
 from Battacharyya import battacharyya
 
-trials=1000
+trials=100000
 number = 0 
 
 for i in range (trials) :
@@ -18,10 +18,19 @@ for i in range (trials) :
     info = battacharyya(wordlength,K,Design_SNR_dB)
     message = np.random.randint(0, 2, size=K)
 
+
+
     
     G = G_Matrix(wordlength).Generate()
 
-    EbN0_dB = 3
+    EbN0_dB = 5.2
+
+
+
+
+
+
+
     R = K / wordlength
     sigma = np.sqrt(1 / (2 * R * 10**(EbN0_dB / 10)))
 
@@ -59,5 +68,7 @@ for i in range (trials) :
     number = number+bit_errors_sc
     
 SC_Bitfehler = number/(K*trials)
-print(SC_Bitfehler)
+print(number)
+print(K*trials)
+print(f"{SC_Bitfehler:.8f}")
 
