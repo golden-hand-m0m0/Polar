@@ -30,7 +30,7 @@ def D_plus(a, b, guess):
 
 
 #Grundbaustein der Rekursion: Entweder Bit ist frozen, dann ist û automatisch 0 oder anhand der Loglikelihood schätzen
-def decode(L, frozen, u_hat, offset=0):
+def decode_SC(L, frozen, u_hat, offset=0):
     N = len(L)
 
     if N == 1:
@@ -51,11 +51,11 @@ def decode(L, frozen, u_hat, offset=0):
 
         # Linker Baum
         L_links = D_minus(a, b)
-        bits_links = decode(L_links, frozen[:half],u_hat, offset)
+        bits_links = decode_SC(L_links, frozen[:half],u_hat, offset)
 
         # Rechter Baum
         L_rechts = D_plus(a, b, bits_links)
-        bits_rechts = decode(L_rechts, frozen[half:],u_hat, offset+N//2)
+        bits_rechts = decode_SC(L_rechts, frozen[half:],u_hat, offset+N//2)
         xor = (np.array(bits_links) + np.array(bits_rechts)) % 2
         polarpair = np.concatenate((xor, bits_rechts))
         return polarpair

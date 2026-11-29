@@ -15,14 +15,12 @@ def frozen(wordlength, info):
     frozen[info] = 0
     return frozen
 
-#D_minus Funktion für schlecht polarisierte Kanäle, aber atanh nummerisch schlecht
+#D_minus Funktion für schlecht polarisierte Kanäle
 def D_minus(a, b):
     return 2 * np.atanh(
         np.tanh(a / 2) * np.tanh(b / 2)
     )
 
-#def D_minus(a, b):
-    return np.sign(a) * np.sign(b) * np.minimum(np.abs(a), np.abs(b))
 
 
 
@@ -32,7 +30,7 @@ def D_plus(a, b, guess):
 
 
 #Grundbaustein der Rekursion: Entweder Bit ist frozen, dann ist û automatisch 0 oder anhand der Loglikelihood schätzen
-def decode(L, frozen, u_hat, offset=0):
+def decode_SSC(L, frozen, u_hat, offset=0):
     N = len(L)
 
     # Rate zero: Alle Eingabebits sind frozen
@@ -56,11 +54,11 @@ def decode(L, frozen, u_hat, offset=0):
 
         # Linker Baum
         L_links = D_minus(a, b)
-        bits_links = decode(L_links, frozen[:half],u_hat, offset)
+        bits_links = decode_SSC(L_links, frozen[:half],u_hat, offset)
 
         # Rechter Baum
         L_rechts = D_plus(a, b, bits_links)
-        bits_rechts = decode(L_rechts, frozen[half:],u_hat, offset+N//2)
+        bits_rechts = decode_SSC(L_rechts, frozen[half:],u_hat, offset+N//2)
         xor = (np.array(bits_links) + np.array(bits_rechts)) % 2
         polarpair = np.concatenate((xor, bits_rechts))
         return polarpair
