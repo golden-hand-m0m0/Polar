@@ -6,10 +6,8 @@ from chanel import bpsk, awgn, decision
 from ml_decoder import ml_decoder
 from sc_decoder import LLR, frozen, decode_SC
 from Battacharyya import battacharyya
-from simplified_SC_decoder import LLR, frozen, decode_SSC
 
-
-trials=100
+trials=1000
 number = 0 
 
 for i in range (trials) :
@@ -25,8 +23,7 @@ for i in range (trials) :
     
     G = G_Matrix(wordlength).Generate()
 
-    EbN0_dB = 5.2
-
+    EbN0_dB = 2.2
 
 
 
@@ -42,7 +39,7 @@ for i in range (trials) :
     y = awgn(s, sigma)
 
     estimated_x = decision(y)
-
+    #estimated_message_ml = ml_decoder(y, info, wordlength, G)
 
     print("message:          ", message)    
     L = LLR(y, sigma)
@@ -51,21 +48,15 @@ for i in range (trials) :
     u_hat = np.zeros(wordlength, dtype=int)
     decode_SC(L, frozen_mask, u_hat)
 
-
-    estimated_message_ml = ml_decoder(y, info, wordlength, G)
     estimated_message_sc = u_hat[info]
-    estimated_message_SSC = u_hat[info]
+
 
 
 
     print("message:             ", message)
     print("u:                   ", u)
     print("sent x:              ", x)
-    print("captured:            ", y)
-    print("estimated x:         ", estimated_x)
-    print("estimated message ML:", estimated_message_ml)
     print("estimated message SC:", estimated_message_sc)
-    
 
   
 
@@ -76,4 +67,3 @@ SC_Bitfehler = number/(K*trials)
 print(number)
 print(K*trials)
 print(f"{SC_Bitfehler:.8f}")
-

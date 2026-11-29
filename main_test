@@ -11,28 +11,28 @@ from Battacharyya import battacharyya
 wordlength = 2**10
 K = 717
 Design_SNR_dB = -1.529
-EbN0_dB = 5.2
+EbN0_dB = 2.2
 
 info = battacharyya(wordlength, K, Design_SNR_dB)
 message = np.random.randint(0, 2, size=K)
 
-# Codieren
+
 G = G_Matrix(wordlength).Generate()
 u = build_u(message, info, wordlength)
 x = encode(u, G)
 
-# Übertragen
+
 R = K / wordlength
 sigma = np.sqrt(1 / (2 * R * 10**(EbN0_dB / 10)))
 
 s = bpsk(x)
 y = awgn(s, sigma)
 
-# Gleiche Eingangswerte für beide Decoder
+
 L = LLR(y, sigma)
 frozen_mask = frozen(wordlength, info)
 
-# Getrennte Ergebnisfelder
+
 u_hat_sc = np.zeros(wordlength, dtype=int)
 u_hat_ssc = np.zeros(wordlength, dtype=int)
 
@@ -42,10 +42,8 @@ decode_SSC(L, frozen_mask, u_hat_ssc)
 estimated_message_sc = u_hat_sc[info]
 estimated_message_ssc = u_hat_ssc[info]
 
-# Vergleich
-print("Bitfehler SC: ",
-      np.count_nonzero(message != estimated_message_sc))
-print("Bitfehler SSC:",
-      np.count_nonzero(message != estimated_message_ssc))
-print("SC und SSC identisch:",
-      np.array_equal(u_hat_sc, u_hat_ssc))
+print("message:             ", message)
+print("u:                   ", u)
+print("sent x:              ", x)
+print("estimated message SC:", estimated_message_sc)
+print("estimated message SSC:", estimated_message_ssc)
