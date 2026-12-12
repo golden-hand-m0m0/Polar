@@ -63,7 +63,7 @@ ax.semilogy(
     label="AFF3CT",
 )
 
-ax.set_xlabel(r"$E_B/N_0$ [dB]")
+ax.set_xlabel(r"$E_b/N_0$ [dB]")
 ax.set_ylabel("Bitfehlerrate (BER)")
 
 ax.set_xlim(-0.1, 5.3)
