@@ -97,63 +97,63 @@ def decode_SCL(L, frozen, u_hat, listsize):
     path_metrics[0] = 0.0
 
     # Matrix zum Speichern der Bitentscheidungen:
-    # Zeile = Pfadnummer, Spalte = Bitposition.
+    # Zeile = Pfadnummer, Spalte = Bitposition
     u_hat_paths = np.zeros(
         (listsize, len(u_hat)), dtype=int
     )
 
-    # Anfangszustand des ersten Pfades übernehmen.
+    # Anfangszustand des ersten Pfades übernehmen
     # Noch nicht bearbeitete Stellen sind noch keine Entscheidungen.
     u_hat_paths[0] = u_hat.copy()
 
-    # i ist die aktuell zu decodierende Bitposition.
-    for i in range(len(L)):
+    # bitposition ist die aktuell zu decodierende Bitposition.
+    for bitposition in range(len(L)):
 
-        # Neue Kandidaten für diese Bitposition sammeln.
-        # Jeder Eintrag wird ein Paar aus (Metrik, Bitarray).
+        # Neue Kandidaten für diese Bitposition sammeln
+        # Jeder Eintrag wird ein Paar aus (Metrik, Bitarray)
         candidates = []
 
-        # j ist die Nummer eines momentan aktiven Pfades.
-        for j in active_paths:
+        # path ist die Nummer eines momentan aktiven Pfades.
+        for path in active_paths:
 
-            # LLR für Bit i unter den bisherigen Entscheidungen
-            # des Pfades j berechnen.
-            llr = bit_llr(L, u_hat_paths[j], i)
+            # LLR für Bit bitpostion unter den bisherigen Entscheidungen
+            # des Pfades path berechnen
+            llr = bit_llr(L, u_hat_paths[path], bitposition)
 
             # Frozen Bit: Nur die Entscheidung 0 ist erlaubt.
-            if frozen[i] == 1:
-                u_hat_paths[j, i] = 0
+            if frozen[bitposition] == 1:
+                u_hat_paths[path, bitposition] = 0
 
-                # Auch ein Frozen Bit verändert die Pfadmetrik.
-                path_metrics[j] = new_path_metric(
-                    path_metrics[j], 0, llr
+              
+                path_metrics[path] = new_path_metric(
+                    path_metrics[path], 0, llr
                 )
 
                 # Metrik und eine unabhängige Kopie des Pfades speichern.
                 candidates.append(
-                    (path_metrics[j], u_hat_paths[j].copy())
+                    (path_metrics[path], u_hat_paths[path].copy())
                 )
 
             # Informationsbit: Beide Entscheidungen untersuchen.
             else:
 
-                # Bewertung, wenn wir an diesen Pfad eine 0 anhängen.
+                # Bewertung mit 0 
                 metric_0 = new_path_metric(
-                    path_metrics[j], 0, llr
+                    path_metrics[path], 0, llr
                 )
 
-                # Bewertung, wenn wir eine 1 anhängen.
+                # Bewertung mit 1
                 metric_1 = new_path_metric(
-                    path_metrics[j], 1, llr
+                    path_metrics[path], 1, llr
                 )
 
-                # Zwei unabhängige Kopien der bisherigen Entscheidungen.
-                path_0 = u_hat_paths[j].copy()
-                path_1 = u_hat_paths[j].copy()
+            
+                path_0 = u_hat_paths[path].copy()
+                path_1 = u_hat_paths[path].copy()
 
                 # Die Kopien unterscheiden sich beim aktuellen Bit.
-                path_0[i] = 0
-                path_1[i] = 1
+                path_0[bitposition] = 0
+                path_1[bitposition] = 1
 
                 # Beide Möglichkeiten mit ihrer Bewertung sammeln.
                 candidates.append((metric_0, path_0))
@@ -167,19 +167,17 @@ def decode_SCL(L, frozen, u_hat, listsize):
         survivors = candidates[:listsize]
 
         # Ausgewählte Kandidaten zurück in die Speicherarrays schreiben.
-        # index:     Neue Pfadnummer, beginnend bei 0.
-        # metric:    Bewertung des ausgewählten Pfades.
-        # decisions: Zugehöriges Array der Bitentscheidungen.
+        # index:     Neue Pfadnummer, beginnend bei 0
+        # metric:    Bewertung des ausgewählten Pfades
+        # decisions: Zugehöriges Array der Bitentscheidungen
         for index, (metric, decisions) in enumerate(survivors):
             path_metrics[index] = metric
             u_hat_paths[index] = decisions
 
-        # Die ausgewählten Pfade haben jetzt die Nummern
-        # 0 bis Anzahl_der_ausgewählten_Pfade - 1.
+       
         active_paths = list(range(len(survivors)))
 
-    # Nach dem letzten Bit ist Pfad 0 der beste,
-    # weil die Kandidaten nach aufsteigender Metrik sortiert wurden.
+    # Nach dem letzten Bit ist Pfad 0 der beste, weil die Kandidaten nach aufsteigender Metrik sortiert wurden.
     u_hat[:] = u_hat_paths[0]
 
     # Unabhängige Kopie des vollständigen Ergebnisses zurückgeben.
