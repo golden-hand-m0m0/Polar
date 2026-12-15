@@ -30,7 +30,7 @@ def bit_llr(L, decisions, i):
     Rückgabe: eine LLR
     """
 
-    # Anzahl der Bits im aktuellen Teilbaum.
+    # Anzahl der Bits im aktuellen Teilbaum
     N = len(L)
 
     # Am Blatt angekommen
@@ -47,10 +47,10 @@ def bit_llr(L, decisions, i):
     # Liegt das gesuchte Bit in der linken Hälfte?
     if i < half:
 
-        # LLRs für den linken Kindknoten berechnen.
+        # LLRs für den linken Kindknoten berechnen
         L_links = D_minus(a, b)
 
-        # Im linken Teilbaum weitersuchen.
+        # Im linken Teilbaum weitersuchen
         return bit_llr(L_links, decisions[:half], i)
 
     # Ab hier liegt das gesuchte Bit im rechten Teilbaum.
@@ -84,16 +84,13 @@ def decode_SCL(L, frozen, u_hat, listsize):
               einschließlich der Frozen Bits
     """
 
-    # Liste der momentan aktiven Pfadnummern.
-    # Anfangs existiert nur ein Pfad mit Nummer 0.
+    # Liste der momentan aktiven Pfadnummern und am Anfang nur 0 
     active_paths = [0]
 
-    # Eine Bewertung pro möglichem Pfad.
-    # Unbenutzte Speicherplätze erhalten zunächst unendlich.
+    # Eine Bewertung pro möglichem Pfad, wobei unbenutzte Speicherplätze zunächst unendlich sind
     path_metrics = np.full(listsize, np.inf)
 
-    # Der anfängliche Pfad hat noch keine Entscheidungen getroffen
-    # und deshalb die Startmetrik 0.
+    # Der anfängliche Pfad hat noch keine Entscheidungen getroffen, deswegen Startmetrik 0
     path_metrics[0] = 0.0
 
     # Matrix zum Speichern der Bitentscheidungen:
@@ -101,72 +98,45 @@ def decode_SCL(L, frozen, u_hat, listsize):
     u_hat_paths = np.zeros(
         (listsize, len(u_hat)), dtype=int
     )
-
     # Anfangszustand des ersten Pfades übernehmen
-    # Noch nicht bearbeitete Stellen sind noch keine Entscheidungen.
     u_hat_paths[0] = u_hat.copy()
-
-    # bitposition ist die aktuell zu decodierende Bitposition.
+    # bitposition ist die aktuell zu decodierende Bitposition
     for bitposition in range(len(L)):
 
         # Neue Kandidaten für diese Bitposition sammeln
         # Jeder Eintrag wird ein Paar aus (Metrik, Bitarray)
         candidates = []
-
-        # path ist die Nummer eines momentan aktiven Pfades.
+        # path ist die Nummer eines momentan aktiven Pfades
         for path in active_paths:
-
-            # LLR für Bit bitpostion unter den bisherigen Entscheidungen
-            # des Pfades path berechnen
+            # LLR für Bit bitpostion unter den bisherigen Entscheidungen des Pfades path berechnen
             llr = bit_llr(L, u_hat_paths[path], bitposition)
-
-            # Frozen Bit: Nur die Entscheidung 0 ist erlaubt.
+            # Frozen Bit: Nur 0 ist erlaubt
             if frozen[bitposition] == 1:
                 u_hat_paths[path, bitposition] = 0
-
-              
-                path_metrics[path] = new_path_metric(
-                    path_metrics[path], 0, llr
-                )
-
-                # Metrik und eine unabhängige Kopie des Pfades speichern.
-                candidates.append(
-                    (path_metrics[path], u_hat_paths[path].copy())
-                )
-
-            # Informationsbit: Beide Entscheidungen untersuchen.
+                path_metrics[path] = new_path_metric(path_metrics[path], 0, llr)
+                # Metrik und eine unabhängige Kopie des Pfades speichern
+                candidates.append((path_metrics[path], u_hat_paths[path].copy()))
+            # Beide Entscheidungen untersuchen
             else:
-
                 # Bewertung mit 0 
-                metric_0 = new_path_metric(
-                    path_metrics[path], 0, llr
-                )
-
+                metric_0 = new_path_metric(path_metrics[path], 0, llr)
                 # Bewertung mit 1
-                metric_1 = new_path_metric(
-                    path_metrics[path], 1, llr
-                )
-
-            
+                metric_1 = new_path_metric(path_metrics[path], 1, llr)
                 path_0 = u_hat_paths[path].copy()
                 path_1 = u_hat_paths[path].copy()
-
-                # Die Kopien unterscheiden sich beim aktuellen Bit.
                 path_0[bitposition] = 0
                 path_1[bitposition] = 1
-
-                # Beide Möglichkeiten mit ihrer Bewertung sammeln.
                 candidates.append((metric_0, path_0))
                 candidates.append((metric_1, path_1))
 
-        # Alle Kandidaten aufsteigend nach ihrer Metrik sortieren.
-        # candidate[0] ist die Metrik des jeweiligen Kandidaten.
+        # Alle Kandidaten aufsteigend nach ihrer Metrik sortieren
+        # candidate[0] ist die Metrik des jeweiligen Kandidaten
         candidates.sort(key=lambda candidate: candidate[0])
 
-        # Höchstens listsize Kandidaten behalten.
+        
         survivors = candidates[:listsize]
 
-        # Ausgewählte Kandidaten zurück in die Speicherarrays schreiben.
+        # Ausgewählte Kandidaten zurück in die Speicherarrays schreiben
         # index:     Neue Pfadnummer, beginnend bei 0
         # metric:    Bewertung des ausgewählten Pfades
         # decisions: Zugehöriges Array der Bitentscheidungen
@@ -177,9 +147,9 @@ def decode_SCL(L, frozen, u_hat, listsize):
        
         active_paths = list(range(len(survivors)))
 
-    # Nach dem letzten Bit ist Pfad 0 der beste, weil die Kandidaten nach aufsteigender Metrik sortiert wurden.
+    # Nach dem letzten Bit ist Pfad 0 der beste, weil die Kandidaten nach aufsteigender Metrik sortiert wurden
     u_hat[:] = u_hat_paths[0]
 
-    # Unabhängige Kopie des vollständigen Ergebnisses zurückgeben.
+
     return u_hat.copy()
 

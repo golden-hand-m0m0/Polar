@@ -11,7 +11,7 @@ from SCL_decoder import decode_SCL
 wordlength = 2**10
 K = 717
 Design_SNR_dB = -1.529
-EbN0_dB = 2.2
+EbN0_dB = 4
 
 info = battacharyya(wordlength, K, Design_SNR_dB)
 message = np.random.randint(0, 2, size=K)
@@ -58,3 +58,4 @@ for i in range (len(estimated_message_sc)):
     if estimated_message_sc[i]!=estimated_message_scl[i]:
         delta+=1
 print("So viele Unterschiede zwischen SCL und SC:",delta)
+
