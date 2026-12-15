@@ -15,12 +15,14 @@ def frozen(wordlength, info):
     frozen[info] = 0
     return frozen
 
-#D_minus Funktion für schlecht polarisierte Kanäle, nummerisch instabil, kann man manchmal dafür sorgen, dass Programm Error ausgibt
-def D_minus(a, b):
+#D_minus Funktion für schlecht polarisierte Kanäle, aber atanh nummerisch schlecht
+"""def D_minus(a, b):
     return 2 * np.atanh(
         np.tanh(a / 2) * np.tanh(b / 2)
     )
-
+"""
+def D_minus(a, b):
+    return np.sign(a) * np.sign(b) * np.minimum(np.abs(a), np.abs(b))
 
 
 

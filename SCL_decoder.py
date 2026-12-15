@@ -2,9 +2,9 @@ import numpy as np
 from matrix import G_Matrix
 from simplified_SC_decoder import D_minus, D_plus
 
-
+"""
 def new_path_metric(path_metric, guess, llr):
-    """
+  
     Berechnet die neue Bewertung eines Pfades.
 
     path_metric: Bisherige Bewertung des Pfades
@@ -12,12 +12,14 @@ def new_path_metric(path_metric, guess, llr):
     llr:         LLR des aktuellen Bits für diesen Pfad
 
     Rückgabe: Bisherige Metrik plus Kosten der neuen Entscheidung
-    """
+
 
     return path_metric + np.log(
         1 + np.exp(-(1 - 2 * guess) * llr)
     )
-
+"""
+def new_path_metric(path_metric, guess, llr):
+    return path_metric + max(0, -(1 - 2 * guess) * llr)
 
 def bit_llr(L, decisions, i):
     """
