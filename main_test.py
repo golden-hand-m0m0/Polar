@@ -12,7 +12,7 @@ wordlength = 2**10
 K = 717
 Design_SNR_dB = -1.529
 EbN0_dB = 4
-
+listsize = 4 
 info = battacharyya(wordlength, K, Design_SNR_dB)
 message = np.random.randint(0, 2, size=K)
 
@@ -39,7 +39,7 @@ u_hat_scl = np.zeros(wordlength,dtype=int)
 
 decode_SC(L, frozen_mask, u_hat_sc)
 decode_SSC(L, frozen_mask, u_hat_ssc)
-decode_SCL(L,frozen_mask,u_hat_scl,4)
+decode_SCL(L,frozen_mask,u_hat_scl,listsize)
 
 estimated_message_sc = u_hat_sc[info]
 estimated_message_ssc = u_hat_ssc[info]
