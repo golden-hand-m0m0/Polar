@@ -1,4 +1,6 @@
 import numpy as np
+import time
+
 
 from matrix import G_Matrix
 from encoder import build_u, encode
@@ -37,9 +39,11 @@ u_hat_sc = np.zeros(wordlength, dtype=int)
 u_hat_ssc = np.zeros(wordlength, dtype=int)
 u_hat_scl = np.zeros(wordlength,dtype=int)
 
+start = time.perf_counter()
+
 decode_SC(L, frozen_mask, u_hat_sc)
-decode_SSC(L, frozen_mask, u_hat_ssc)
-decode_SCL(L,frozen_mask,u_hat_scl,listsize)
+#decode_SSC(L, frozen_mask, u_hat_ssc)
+#decode_SCL(L,frozen_mask,u_hat_scl,listsize)
 
 estimated_message_sc = u_hat_sc[info]
 estimated_message_ssc = u_hat_ssc[info]
@@ -53,9 +57,8 @@ print("estimated message SSC:", estimated_message_ssc)
 print("estimated message SCL:", estimated_message_scl)
 
 
-delta = 0
-for i in range (len(estimated_message_sc)):
-    if estimated_message_sc[i]!=estimated_message_scl[i]:
-        delta+=1
-print("So viele Unterschiede zwischen SCL und SC:",delta)
 
+
+duration = time.perf_counter() - start
+
+print(f"Laufzeit: {duration:.4f} Sekunden")
