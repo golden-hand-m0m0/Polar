@@ -4,7 +4,7 @@ import time
 
 from matrix import G_Matrix
 from encoder import build_u, encode
-from chanel import bpsk, awgn
+from channel import bpsk, awgn
 from sc_decoder import LLR, frozen, decode_SC
 from simplified_SC_decoder import decode_SSC
 from Battacharyya import battacharyya

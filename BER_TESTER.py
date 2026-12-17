@@ -2,7 +2,7 @@ import numpy as np
 
 from matrix import G_Matrix
 from encoder import build_u, encode
-from chanel import bpsk, awgn, decision
+from channel import bpsk, awgn, decision
 from ml_decoder import ml_decoder
 from sc_decoder import LLR, frozen, decode_SC
 from Battacharyya import battacharyya

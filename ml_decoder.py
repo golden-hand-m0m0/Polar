@@ -2,7 +2,7 @@ import numpy as np
 from itertools import product
 
 from encoder import build_u
-from chanel import bpsk
+from channel import bpsk
 
 # Der Ml_decoder sucht die passende Nachricht, die die größte Korrelation hat
 def ml_decoder(y, info, wordlength, G):

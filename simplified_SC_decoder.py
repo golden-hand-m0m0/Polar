@@ -3,7 +3,7 @@ import numpy as np
 from matrix import G_Matrix
 
 
-from chanel import awgn
+from channel import awgn
 #Bestimmt die Loglikelihoodratio von jedem Ausgang
 def LLR(y, sigma):
     L = 2 * y / sigma**2
